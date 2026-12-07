@@ -1,0 +1,21 @@
+
+# Ambiente virtual
+.venv/
+venv/
+
+# Banco de dados local
+db.sqlite3
+
+# Arquivos temporários do Python
+__pycache__/
+*.py[cod]
+
+# Cópia de segurança do Git
+.git-incompleto-backup/
+
+# Arquivos do sistema
+.DS_Store
+Thumbs.db
+
+# Configurações locais e segredos
+.env
