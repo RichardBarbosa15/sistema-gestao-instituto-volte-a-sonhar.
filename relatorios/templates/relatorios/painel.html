@@ -1,0 +1,274 @@
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relatórios - Instituto Volte a Sonhar</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f3f5f9;
+            color: #263445;
+        }
+
+        header {
+            background: #39758b;
+            color: white;
+            padding: 25px 40px;
+        }
+
+        header h1 {
+            margin: 0;
+        }
+
+        main {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .subtitulo {
+            color: #64748b;
+            margin-bottom: 30px;
+        }
+
+        .painel {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .cartao {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+            border-left: 5px solid #39758b;
+        }
+
+        .cartao h2 {
+            font-size: 16px;
+            color: #64748b;
+            margin-top: 0;
+        }
+
+        .numero {
+            font-size: 36px;
+            font-weight: bold;
+            color: #263445;
+        }
+
+        footer {
+            text-align: center;
+            color: #64748b;
+            margin-top: 50px;
+            padding: 20px;
+        }
+
+                .botao-pdf {
+            display: inline-block;
+            background-color: #24543B;
+            color: white;
+            padding: 10px 18px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: bold;
+            margin-top: 10px;
+            transition: background-color 0.2s;
+        }
+
+        .botao-pdf:hover {
+            background-color: #183B29;
+        }
+
+        .botao-sair {
+    background: #ffffff;
+    color: #39758b;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+.botao-sair:hover {
+    background: #e5edf0;
+}
+    </style>
+</head>
+
+<body>
+
+    <header>
+    <h1>Instituto Volte a Sonhar</h1>
+    <p>Painel de Relatórios</p>
+
+    <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="botao-sair">
+            Sair do sistema
+        </button>
+    </form>
+</header>
+
+    <main>
+        <h2>Resumo do Instituto</h2>
+
+        <p class="subtitulo">
+            Acompanhamento geral dos registros do sistema.
+        </p>
+
+        <section class="painel">
+
+            <div class="cartao">
+                <h2>Famílias cadastradas</h2>
+                <div class="numero">{{ total_familias }}</div>
+            </div>
+
+            <div class="cartao">
+                <h2>Atendimentos realizados</h2>
+                <div class="numero">{{ total_atendimentos }}</div>
+            </div>
+
+            <div class="cartao">
+                <h2>Doações registradas</h2>
+                <div class="numero">{{ total_doacoes }}</div>
+            </div>
+
+            <div class="cartao">
+                <h2>Produtos cadastrados</h2>
+                <div class="numero">{{ total_produtos }}</div>
+            </div>
+            <div class="cartao">
+    <h2>Itens disponíveis no estoque</h2>
+    <div class="numero">{{ total_itens_estoque }}</div>
+</div>
+
+        </section>
+
+        <section style="margin-top: 40px;">
+            <h2>Últimas movimentações de estoque</h2>
+
+<form method="get" style="
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    align-items: end;
+">
+
+    <div>
+        <label for="tipo">Tipo de movimentação</label><br>
+        <select name="tipo" id="tipo" style="padding: 9px;">
+            <option value="">Todas</option>
+
+            {% for valor, nome in tipos %}
+                <option value="{{ valor }}"
+                    {% if tipo_selecionado == valor %}selected{% endif %}>
+                    {{ nome }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div>
+        <label for="data_inicio">Data inicial</label><br>
+        <input
+            type="date"
+            name="data_inicio"
+            id="data_inicio"
+            value="{{ data_inicio }}"
+            style="padding: 8px;"
+        >
+    </div>
+
+    <div>
+        <label for="data_fim">Data final</label><br>
+        <input
+            type="date"
+            name="data_fim"
+            id="data_fim"
+            value="{{ data_fim }}"
+            style="padding: 8px;"
+        >
+    </div>
+
+    <button type="submit" style="
+        background: #39758b;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 5px;
+        cursor: pointer;
+    ">
+        Filtrar
+    </button>
+
+        <a href="{% url 'painel_relatorios' %}">
+        Limpar filtros
+    </a>
+
+    <a href="{% url 'exportar_relatorio_pdf' %}?tipo={{ tipo_selecionado }}&data_inicio={{ data_inicio }}&data_fim={{ data_fim }}"
+       class="botao-pdf">
+        Exportar PDF
+    </a>
+
+</form>
+
+
+            <table style="
+                width: 100%;
+                border-collapse: collapse;
+                background: white;
+                border-radius: 10px;
+                overflow: hidden;
+            ">
+                <thead>
+                    <tr style="background: #39758b; color: white;">
+                        <th style="padding: 15px;">Produto</th>
+                        <th style="padding: 15px;">Tipo</th>
+                        <th style="padding: 15px;">Quantidade</th>
+                        <th style="padding: 15px;">Data</th>
+                        <th style="padding: 15px;">Responsável</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in movimentacoes %}
+                    <tr>
+                        <td style="padding: 12px;">{{ item.produto.nome }}</td>
+                        <td style="padding: 12px;">{{ item.get_tipo_display }}</td>
+                        <td style="padding: 12px;">{{ item.quantidade }}</td>
+                        <td style="padding: 12px;">{{ item.data_movimentacao|date:"d/m/Y" }}</td>
+                        <td style="padding: 12px;">{{ item.responsavel }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" style="padding: 15px;">
+                            Nenhuma movimentação registrada.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+
+    </main>
+
+    <footer>
+        Sistema de Gestão - Instituto Volte a Sonhar
+    </footer>
+
+</body>
+</html>
